@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The "Do You Love Me?" Quiz</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root { --main-pink: #ff8b8b; --bg: #fff5f5; }
+        body { background: var(--bg); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* Hệ thống tim */
+        #lives { position: absolute; top: 20px; left: 20px; font-size: 24px; color: var(--main-pink); }
+        
+        #game-container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; max-width: 500px; width: 90%; transition: 0.3s; }
+        .hidden { display: none; }
+        
+        button { background: white; border: 2px solid var(--main-pink); padding: 12px 20px; border-radius: 10px; color: var(--main-pink); font-size: 1em; cursor: pointer; transition: 0.3s; margin: 8px; width: 100%; font-weight: bold; }
+        button:hover { background: var(--main-pink); color: white; }
+        
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } 100% { transform: translateX(0); } }
+        
+        #final-msg { font-size: 1.2em; line-height: 1.6; }
+        .lost { color: #d63031; font-weight: bold; font-size: 2em; }
+    </style>
+</head>
+<body>
+
+    <div id="lives">HP: ❤️ ❤️ ❤️</div>
+
+    <div id="game-container">
+        <div id="quiz">
+            <h2 id="question">Loading...</h2>
+            <div id="options"></div>
+        </div>
+
+        <div id="result" class="hidden">
+            <h2 id="result-title"></h2>
+            <p id="result-text"></p>
+            <div id="surprise-btn"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 0;
+        let lives = 3;
+
+        const questions = [
+            {
+                q: "When was the legendary day we officially started?",
+                options: ["10/10/2024", "03/11/2024", "16/01/2023", "20/10/2025"],
+                a: 0
+            },
+            {
+                q: "What makes me happy the most (besides you)?",
+                options: ["Vegetables & Cats", "Sweets & Guinea Pigs", "Coffee & Movies", "Spicy food & Dogs"],
+                a: 1
+            },
+            {
+                q: "What was my very first impression of you? 😉",
+                options: ["A nerd girl", "A cute stranger", "Stalker", "An IT genius"],
+                a: 2
+            },
+            {
+                q: "Which group of animals do I love the most?",
+                options: ["Lions, Tigers, Bears", "Guinea Pigs, Cats, Goldfish, Raccoons", "Dogs, Birds, Hamsters", "Snakes, Lizards, Spiders"],
+                a: 1
+            }
+        ];
+
+        function loadQuestion() {
+            if (lives <= 0) return showLost();
+            if (currentLevel >= questions.length) return showWon();
+
+            const data = questions[currentLevel];
+            document.getElementById("question").innerText = data.q;
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            if (idx === questions[currentLevel].a) {
+                currentLevel++;
+                loadQuestion();
+            } else {
+                lives--;
+                updateLives();
+                document.getElementById("game-container").classList.add("shake");
+                setTimeout(() => document.getElementById("game-container").classList.remove("shake"), 500);
+                if (lives <= 0) showLost();
+            }
+        }
+
+        function updateLives() {
+            let heartStr = "HP: ";
+            for (let i = 0; i < lives; i++) heartStr += "❤️ ";
+            document.getElementById("lives").innerText = heartStr;
+        }
+
+        function showWon() {
+            document.getElementById("quiz").classList.add("hidden");
+            document.getElementById("result").classList.remove("hidden");
+            document.getElementById("result-title").innerText = "You Win, Sweetheart! ❤️";
+            document.getElementById("result-text").innerHTML = "To my Darling, Bae, My Sweetie...<br>Happy Late Valentine! You know me so well. Distance is 8000 miles but our hearts are 0 mile apart. I love you!";
+            confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
+        }
+
+        function showLost() {
+            document.getElementById("quiz").classList.add("hidden");
+            document.getElementById("result").classList.remove("hidden");
+            document.getElementById("result-title").className = "lost";
+            document.getElementById("result-title").innerText = "GAME OVER!";
+            document.getElementById("result-text").innerText = "Fuck you, you don't love me >:(";
+            document.body.style.background = "#2d3436";
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
